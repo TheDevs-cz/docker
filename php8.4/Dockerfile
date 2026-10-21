@@ -6,6 +6,11 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 
 COPY wait-for-it.sh /usr/local/bin/wait-for-it
 
+# The base image ships no php.ini (PHP defaults: display_errors=1, expose_php=1).
+# Never leak errors or the PHP version to clients; errors go to the log.
+RUN printf 'display_errors = Off\ndisplay_startup_errors = Off\nlog_errors = On\nexpose_php = Off\n' \
+        > /usr/local/etc/php/conf.d/98-production.ini
+
 RUN chmod +x /usr/local/bin/wait-for-it \
     && mkdir -p /.composer \
     && apt-get update && apt-get install -y \

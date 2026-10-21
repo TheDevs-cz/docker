@@ -41,6 +41,7 @@ The entrypoint script (`docker-entrypoint`) provides:
 | `FRANKENPHP_WATCH` | (empty) | Set to `1` to enable file watching |
 | `FRANKENPHP_WATCH_PATHS` | `./src/**/*.php ./config/**/*.{yaml,yml} ./templates/**/*.twig` | Glob patterns to watch |
 | `PHP_OPCACHE_VALIDATE_TIMESTAMPS` | `1` | Set to `0` in production |
+| `PHP_DISPLAY_ERRORS` | `0` | Set to `1` only for local development (errors are always logged) |
 
 ### Usage Examples
 
