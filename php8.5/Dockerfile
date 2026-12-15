@@ -65,6 +65,7 @@ RUN chmod +x /usr/local/bin/wait-for-it /usr/local/bin/docker-entrypoint \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 COPY Caddyfile /etc/caddy/Caddyfile
+COPY static-cache.caddy /etc/caddy/static-cache.caddy
 COPY php.ini /usr/local/etc/php/conf.d/99-app.ini
 
 ENTRYPOINT ["docker-entrypoint"]

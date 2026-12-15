@@ -1,0 +1,27 @@
+# Browser caching of static files (imported into the site block). Without it every page view and every chunk of a PDF
+# asks the server again. Only files that EXIST under public/ match, so pages and files served by PHP are not touched,
+# and in development (AssetMapper serves /assets through PHP) nothing changes.
+
+# Built assets carry a content hash in the name (AssetMapper: name-AbC12_x.js): a new version is a new URL.
+@hashedAssets {
+	path_regexp ^/assets/.+-[A-Za-z0-9_-]{7}\.[A-Za-z0-9]+$
+	file
+}
+header @hashedAssets Cache-Control "public, max-age=31536000, immutable"
+
+# Uploads: a file can be REPLACED under the same URL (Strapi "replace media"), so one hour only, never immutable.
+@uploads {
+	path /uploads/*
+	not path *.php
+	file
+}
+header @uploads Cache-Control "public, max-age=3600"
+
+# Other images and fonts of the site (favicons, logos): no hash, one day.
+@media {
+	path *.png *.jpg *.jpeg *.gif *.svg *.webp *.avif *.ico *.woff *.woff2
+	not path /uploads/*
+	not path_regexp ^/assets/.+-[A-Za-z0-9_-]{7}\.[A-Za-z0-9]+$
+	file
+}
+header @media Cache-Control "public, max-age=86400"

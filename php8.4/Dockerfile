@@ -6,6 +6,10 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 
 COPY wait-for-it.sh /usr/local/bin/wait-for-it
 
+# Browser caching of static files; the stock Caddyfile of the base image takes extra site directives from this variable.
+COPY static-cache.caddy /etc/caddy/static-cache.caddy
+ENV CADDY_SERVER_EXTRA_DIRECTIVES="import /etc/caddy/static-cache.caddy"
+
 # The base image ships no php.ini (PHP defaults: display_errors=1, expose_php=1).
 # Never leak errors or the PHP version to clients; errors go to the log.
 RUN printf 'display_errors = Off\ndisplay_startup_errors = Off\nlog_errors = On\nexpose_php = Off\n' \
