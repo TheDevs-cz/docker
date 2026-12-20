@@ -16,6 +16,13 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
     FRANKENPHP_WATCH_PATHS="./src/**/*.php ./config/**/*.{yaml,yml} ./templates/**/*.twig" \
     FRANKENPHP_CONFIG=""
 
+# Sentry CLI: pinned, bump it on purpose. Unpinned, a nightly rebuild moved every app from v3 to v4 on its own
+# (2026-12), and a later v4 drops the v3 syntax (`sentry-cli monitors run`) that the apps' cron jobs use.
+# No update check: it calls api.github.com on every run, and each cron run is a fresh container, so the jobs of one
+# server used up its 60 anonymous GitHub calls per hour.
+ARG SENTRY_CLI_VERSION=4.8.0
+ENV SENTRY_CLI_NO_UPDATE_CHECK=1
+
 COPY wait-for-it.sh /usr/local/bin/wait-for-it
 COPY bin/docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 
@@ -61,7 +68,8 @@ RUN chmod +x /usr/local/bin/wait-for-it /usr/local/bin/docker-entrypoint \
         excimer \
     && curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
-    && curl -sL https://sentry.io/get-cli/ | bash \
+    && curl -fsSL https://sentry.io/get-cli/ | SENTRY_CLI_VERSION="$SENTRY_CLI_VERSION" bash \
+    && sentry --version | grep -qF "$SENTRY_CLI_VERSION" \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 COPY Caddyfile /etc/caddy/Caddyfile
